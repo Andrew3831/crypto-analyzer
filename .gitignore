@@ -1,0 +1,12 @@
+# Виртуальное окружение
+.venv/
+
+# Настройки PyCharm
+.idea/
+
+# Кэш Python
+__pycache__/
+*.pyc
+
+# Сгенерированный отчёт
+crypto_report.json
