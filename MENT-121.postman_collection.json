@@ -1,0 +1,60 @@
+{
+  "info": {
+    "name": "MENT-121 — Знакомство с Postman",
+    "description": "Практика работы с HTTP и REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET — Получение списка пользователей",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://jsonplaceholder.typicode.com/users"
+      },
+      "response": []
+    },
+    {
+      "name": "GET — Получение пользователя с ID 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://jsonplaceholder.typicode.com/users/1"
+      },
+      "response": []
+    },
+    {
+      "name": "GET — Получение несуществующего пользователя",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://jsonplaceholder.typicode.com/users/999"
+      },
+      "response": []
+    },
+    {
+      "name": "POST — Создание нового поста",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Мой первый пост\",\n  \"body\": \"Изучаю REST API\",\n  \"userId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "https://jsonplaceholder.typicode.com/posts"
+      },
+      "response": []
+    }
+  ]
+}
