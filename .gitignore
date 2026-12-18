@@ -8,5 +8,9 @@
 __pycache__/
 *.pyc
 
-# Сгенерированный отчёт
+# Сгенерированные отчёты
 crypto_report.json
+crypto_report.csv
+
+# Переменные окружения и API-ключи
+.env
