@@ -1,5 +1,7 @@
 import os
+from typing import Annotated
 
+import requests
 import typer
 from dotenv import load_dotenv
 from rich.console import Console
@@ -38,8 +40,12 @@ REPORTERS = {
 
 
 def main(
-    source: str = "coingecko",
-    output: str = "console",
+    source: Annotated[
+        str, typer.Option(help=f"Источники: {', '.join(PROVIDERS)}")
+    ] = "coingecko",
+    output: Annotated[
+        str, typer.Option(help=f"Форматы: {', '.join(REPORTERS)}")
+    ] = "console",
     top: int = 3
 ):
     load_dotenv()
@@ -69,7 +75,28 @@ def main(
         top=top
     )
 
-    app.run()
+    try:
+        app.run()
+
+    except requests.exceptions.HTTPError as error:
+        status = error.response.status_code
+
+        if status == 401 and source == "coinmarketcap":
+            typer.echo(
+                "CoinMarketCap отклонил API-ключ (401)",
+                err=True
+            )
+        else:
+            typer.echo(f"Ошибка HTTP: {status}", err=True)
+
+        raise typer.Exit(code=1)
+
+    except requests.exceptions.RequestException:
+        typer.echo(
+            "Ошибка сети. Проверьте подключение к интернету.",
+            err=True
+        )
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@ class JsonReporter(BaseReporter):
         with open(self.filename, "w", encoding="utf-8") as file:
             json.dump(data, file, indent=4, ensure_ascii=False)
 
+        print(f"Отчёт сохранён в {self.filename}")
 
 class CsvReporter(BaseReporter):
     def __init__(self, filename):
@@ -73,6 +74,7 @@ class CsvReporter(BaseReporter):
                 "",
                 ""
             ])
+        print(f"Отчёт сохранён в {self.filename}")
 
     def _write_coin(self, writer, category, coin):
         writer.writerow([
