@@ -1,6 +1,16 @@
 class Coin:
     def __init__(self, name, symbol, price, price_change_24h,
                  volume, market_cap):
+
+        if price is not None and price < 0:
+            raise ValueError("Цена не может быть отрицательной")
+
+        if volume is not None and volume < 0:
+            raise ValueError("Объём не может быть отрицательным")
+
+        if market_cap is not None and market_cap < 0:
+            raise ValueError("Капитализация не может быть отрицательной")
+
         self.name = name
         self.symbol = symbol.upper()
         self.price = price

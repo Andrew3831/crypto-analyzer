@@ -14,3 +14,11 @@ crypto_report.csv
 
 # Переменные окружения и API-ключи
 .env
+
+.coverage
+.pytest_cache/
+htmlcov/
+
+*.db
+*.sqlite
+*.sqlite3
