@@ -38,3 +38,13 @@ class CryptoAnalyzer:
             coin.market_cap for coin in self.coins
             if coin.market_cap is not None
         )
+
+    def __iter__(self):
+        return iter(self.coins)
+
+    def __getitem__(self, symbol):
+        for coin in self.coins:
+            if coin.symbol == symbol.upper():
+                return coin
+
+        raise KeyError(symbol)
