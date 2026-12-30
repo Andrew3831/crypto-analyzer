@@ -1,3 +1,4 @@
+from __future__ import annotations
 import os
 from typing import Annotated
 
@@ -10,7 +11,10 @@ from analyzer import CryptoAnalyzer
 from app import CryptoApp
 from providers import CoinGeckoProvider, CoinMarketCapProvider
 from reporters import ConsoleReporter, JsonReporter, CsvReporter
+from storage import JsonStorage, BaseStorage, SqliteStorage
 
+
+cli = typer.Typer()
 
 def create_coinmarketcap_provider():
     api_key = os.getenv("CMC_API_KEY")
@@ -38,6 +42,35 @@ REPORTERS = {
     "csv": lambda: CsvReporter("crypto_report.csv")
 }
 
+def create_storage(storage_type: "StorageType") -> BaseStorage:
+    from settings import StorageType
+
+    if storage_type == StorageType.JSON:
+        return JsonStorage("market_snapshot.json")
+
+    elif storage_type == StorageType.SQLITE:
+        return SqliteStorage("crypto.db")
+    else:
+        raise ValueError("Хранилище пока не поддерживается")
+
+@cli.command()
+def list_snapshots():
+    storage = SqliteStorage("crypto.db")
+    try:
+        result = storage.list_snapshots()
+        print(result)
+    finally:
+        storage.close()
+
+@cli.command()
+def compare_snapshots(id1: int, id2: int):
+    storage = SqliteStorage("crypto.db")
+    try:
+        result = storage.compare_snapshots(id1, id2)
+        print(result)
+    finally:
+        storage.close()
+
 
 def main(
     source: Annotated[
@@ -49,6 +82,8 @@ def main(
     top: int = 3
 ):
     load_dotenv()
+    from settings import Settings, StorageType
+    settings = Settings()
 
     if top <= 0:
         raise typer.BadParameter(
@@ -67,11 +102,13 @@ def main(
 
     provider = PROVIDERS[source]()
     reporter = REPORTERS[output]()
+    storage = create_storage(settings.storage)
 
     app = CryptoApp(
         provider=provider,
         reporter=reporter,
         analyzer_factory=CryptoAnalyzer,
+        storage=storage,
         top=top
     )
 
@@ -97,7 +134,22 @@ def main(
             err=True
         )
         raise typer.Exit(code=1)
+    finally:
+        storage.close()
+
+@cli.callback(invoke_without_command=True)
+def cli_main(
+    ctx: typer.Context,
+    source: str = "coingecko",
+    output: str = "console",
+    top: int = 3
+):
+    if ctx.invoked_subcommand is None:
+        main(
+            source=source,
+            output=output,
+            top=top)
 
 
 if __name__ == "__main__":
-    typer.run(main)
+    cli()

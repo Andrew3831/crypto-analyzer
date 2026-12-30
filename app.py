@@ -1,5 +1,5 @@
 from datetime import datetime
-
+from storage import BaseStorage
 from providers import BaseProvider
 from reporters import BaseReporter
 
@@ -10,11 +10,13 @@ class CryptoApp:
         provider: BaseProvider,
         reporter: BaseReporter,
         analyzer_factory,
+        storage: BaseStorage,
         top: int = 3
     ):
         self.provider = provider
         self.reporter = reporter
         self.analyzer_factory = analyzer_factory
+        self.storage = storage
         self.top = top
 
     def run(self) -> None:
@@ -39,6 +41,9 @@ class CryptoApp:
         }
 
         self.reporter.report(data)
+        storage_data = data.copy()
+        storage_data["coins"] = self._prepare_coins(coins)
+        self.storage.save(storage_data)
 
     def _prepare_coins(self, coins) -> list[dict]:
         result = []
